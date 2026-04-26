@@ -354,7 +354,7 @@ call mprintf(.true.,WARN,'PLEASE REPORT THIS BUG TO THE DEVELOPER!')
       integer, intent(in) :: nest_num
       integer, intent(out) :: ndims, min_level, max_level, istagger, istatus
       integer, intent(out) :: sr_x, sr_y
-      logical, intent(in) :: is_subgrid_var
+      logical, intent(out) :: is_subgrid_var
       character (len=128), intent(out) :: field_name, mem_order, units, description, derived_from
       character (len=128), dimension(3), intent(out) :: dim_names
 
@@ -426,7 +426,7 @@ call mprintf(.true.,WARN,'PLEASE REPORT THIS BUG TO THE DEVELOPER!')
          units = get_units(next_output_field%fg_data)
          description = get_description(next_output_field%fg_data) 
          call get_subgrid_dim_name(nest_num, field_name, dim_names(1:2), &
-                                   sr_x, sr_y, istatus)
+                                   sr_x, sr_y, is_subgrid_var, istatus)
 
          next_output_field => next_output_field%next
       end if
@@ -440,7 +440,7 @@ call mprintf(.true.,WARN,'PLEASE REPORT THIS BUG TO THE DEVELOPER!')
    ! Purpose: 
    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
    subroutine get_subgrid_dim_name(nest_num, field_name, dimnames, &
-                                   sub_x, sub_y, istatus)
+                                   sub_x, sub_y, is_subgrid_var, istatus)
 
       use gridinfo_module
 
@@ -449,6 +449,7 @@ call mprintf(.true.,WARN,'PLEASE REPORT THIS BUG TO THE DEVELOPER!')
       ! Arguments
       integer, intent(in) :: nest_num
       integer, intent(out) :: sub_x, sub_y, istatus
+      logical, intent(out) :: is_subgrid_var
       character(len=128), intent(in) :: field_name
       character(len=128), dimension(2), intent(inout) :: dimnames
 
@@ -457,12 +458,15 @@ call mprintf(.true.,WARN,'PLEASE REPORT THIS BUG TO THE DEVELOPER!')
 
       sub_x = next_output_field%fg_data%header%sr_x
       sub_y = next_output_field%fg_data%header%sr_y
+      is_subgrid_var = .false.
 
       if (sub_x > 1) then
         dimnames(1) = trim(dimnames(1))//"_subgrid"
+        is_subgrid_var = .true.
       end if
       if (sub_y > 1) then
         dimnames(2) = trim(dimnames(2))//"_subgrid"
+        is_subgrid_var = .true.
       end if
 
       istatus = 0
